@@ -1,5 +1,5 @@
 import { totalDonations, donationYear } from "../data/donations";
-import { CURRENT_SEASON, getVerfuegbarerBetrag, getUebergebenAktuellesJahr } from "../data/current-season";
+import { CURRENT_SEASON, getVerfuegbarerBetrag, getUebergebenAktuellesJahr, getUebergabenSeit } from "../data/current-season";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -69,7 +69,9 @@ const Hero = () => {
     // gilt weiter der Wert aus dem Google Sheet (siehe unten).
     const bank = await ladeBankSpendenstand();
     if (bank) {
-      setCurrentDonations(bank.betrag);
+      // Überweisungen ab dem Tag des Abrufs kennt die Bank noch nicht: hier schon abziehen,
+      // damit sie nicht gleichzeitig als „übergeben“ und „zur Weitergabe“ zählen.
+      setCurrentDonations(Math.max(0, bank.betrag - getUebergabenSeit(bank.abruf)));
       setBankStand(bank.abruf);
       await loadGesamtsumme();
       return;

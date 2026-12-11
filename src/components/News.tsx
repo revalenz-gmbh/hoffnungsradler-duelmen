@@ -23,6 +23,33 @@ const News = () => {
 
   const newsItems: NewsItem[] = [
     {
+      date: "Dezember 2026",
+      title: "Spendenübergaben 2026: 3.735 Euro für krebskranke Kinder",
+      content: (
+        <div className="space-y-4">
+          <p className="text-gray-700">
+            Auch in diesem Jahr haben die Hoffnungsradler Dülmen die Spenden der Saison weitergegeben. Insgesamt 3.735 Euro gehen an zwei Organisationen, die Familien mit krebskranken Kindern zur Seite stehen.
+          </p>
+          <p className="text-gray-700">
+            2.500 Euro haben wir an Roswitha und Hans Rabe von der Elterninitiative krebskranker Kinder Datteln e.V. übergeben, Hans Rabe ist Vorsitzender des Vereins. Bei der Übergabe in Datteln hatten wir auch kleine Mitbringsel für die Kinder dabei. 1.235 Euro gingen an die Kinderkrebshilfe Münster e.V.
+          </p>
+          <DialogTrigger asChild>
+            <button onClick={() => setSelectedImage("/photos/Datteln2026.jpg")} className="block w-full">
+              <figure>
+                <img loading="lazy" decoding="async" src="/photos/Datteln2026.jpg" alt="Spendenübergabe 2026 in den Räumen der Elterninitiative krebskranker Kinder Datteln, Roswitha Rabe hält eine Tasche mit Mitbringseln für die Kinder" className="w-full rounded-lg shadow-sm hover:opacity-90 transition-opacity" />
+                <figcaption className="text-xs text-gray-500 mt-1">Hans Rabe (Vorsitzender der Elterninitiative Datteln), Josef „Jupp“ Friedag und Roswitha Rabe</figcaption>
+              </figure>
+            </button>
+          </DialogTrigger>
+          <p className="text-gray-700">
+            Herzlichen Dank an alle, die mitgeradelt und gespendet haben! Seit 2004 sind damit insgesamt 104.790 Euro zusammengekommen.
+          </p>
+        </div>
+      ),
+      type: "internal",
+      highlight: true
+    },
+    {
       date: "27.09.2026",
       title: "Baumberge Alpin-Tour – 30 Fahrer, Traumwetter und 465 € Spenden",
       content: (
