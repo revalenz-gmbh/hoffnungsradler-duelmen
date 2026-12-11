@@ -11,12 +11,22 @@ import { getUebergabeSummen, invalidateDonationsCache } from "../lib/buchhaltung
 import type { UebergabeSummen } from "../lib/buchhaltung-api";
 import { useRefetchWhenTabVisible } from "@/hooks/use-refetch-when-tab-visible";
 import { TOTAL_DONATIONS, HISTORICAL_DONATIONS_MAP } from "@/data/donations";
+import { CURRENT_SEASON, getUebergebenAktuellesJahr } from "@/data/current-season";
 import SEOHead from "@/components/SEOHead";
 import BreadcrumbSchema from "@/components/schemas/BreadcrumbSchema";
 
 // Statische Daten für Empfänger-Organisationen (werden mit API-Daten kombiniert)
 // Für Jahre mit mehreren Spendenübergaben: Array mit mehreren Einträgen
 const recipientMapping: { [year: number]: string | Array<{ recipient: string; amount: number }> } = {
+  // Aktuelles Jahr: kommt aus src/data/current-season.ts (Liste "uebergaben")
+  ...(CURRENT_SEASON.uebergaben.length > 0
+    ? {
+        [CURRENT_SEASON.year]: CURRENT_SEASON.uebergaben.map((u) => ({
+          recipient: u.empfaenger,
+          amount: u.betrag,
+        })),
+      }
+    : {}),
   2025: [
     { recipient: "Elterninitiative krebskranker Kinder Datteln", amount: 5000 },
     { recipient: "Kinderkrebshilfe Münster", amount: 5000 },
@@ -72,9 +82,13 @@ const Spenden = () => {
   // WICHTIG: Kombiniert API-Daten (aktuelles Jahr) mit historischen Daten aus Code
   const donations = (() => {
     // Kombiniere API-Daten mit historischen hardcodierten Daten
-    const allYearData = donationsData
-      ? { ...HISTORICAL_DONATIONS_MAP, ...donationsData.summen }
+    const uebergebenAktuell = getUebergebenAktuellesJahr();
+    const codeYearData: Record<string, number> = uebergebenAktuell > 0
+      ? { ...HISTORICAL_DONATIONS_MAP, [String(CURRENT_SEASON.year)]: uebergebenAktuell }
       : HISTORICAL_DONATIONS_MAP;
+    const allYearData = donationsData
+      ? { ...donationsData.summen, ...codeYearData }
+      : codeYearData;
 
     return Object.entries(allYearData)
       .filter(([year]) => {
@@ -105,7 +119,8 @@ const Spenden = () => {
   })();
 
   // Gesamtsumme aus hardcodierter Konstante (Single Source of Truth)
-  const totalDonations = TOTAL_DONATIONS;
+  // Gesamtsumme: alle Vorjahre + was im aktuellen Jahr schon übergeben wurde
+  const totalDonations = TOTAL_DONATIONS + getUebergebenAktuellesJahr();
   const tableData = [...donations].sort((a, b) => b.year - a.year);
 
   const organizations = [
