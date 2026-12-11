@@ -54,6 +54,7 @@ export const CURRENT_SEASON: CurrentSeasonData = {
   // Bereits übergebene Spenden 2026: für jede Überweisung eine Zeile ergänzen
   uebergaben: [
     { datum: '2026-12-07', empfaenger: 'Elterninitiative krebskranker Kinder Datteln', betrag: 2500 },
+    { datum: '2026-12-11', empfaenger: 'Kinderkrebshilfe Münster', betrag: 1235 },
   ],
   lastUpdated: '2026-11-22', // Datum der letzten Aktualisierung
   stilleReserve: 300,       // Fixer Reservebetrag
@@ -72,6 +73,17 @@ export function getVerfuegbarerBetrag(): number {
  */
 export function getUebergebenAktuellesJahr(): number {
   return CURRENT_SEASON.uebergaben.reduce((summe, u) => summe + u.betrag, 0);
+}
+
+/**
+ * Summe der Übergaben am selben Kalendertag wie `stichtag` oder später.
+ * Der Bankabruf läuft frühmorgens; eine Überweisung von heute ist darin noch nicht enthalten.
+ */
+export function getUebergabenSeit(stichtag: Date): number {
+  const tag = stichtag.toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' }); // YYYY-MM-DD
+  return CURRENT_SEASON.uebergaben
+    .filter((u) => u.datum >= tag)
+    .reduce((summe, u) => summe + u.betrag, 0);
 }
 
 /**
