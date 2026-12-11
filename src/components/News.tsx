@@ -24,6 +24,12 @@ const News = () => {
   const newsItems: NewsItem[] = [
     {
       date: "Dezember 2026",
+      title: "Einladung zur Mitgliederversammlung am 25. Januar 2027",
+      excerpt: `Unsere Mitgliederversammlung findet am Montag, den 25. Januar 2027, um 19:00 Uhr in der Königsberger Str. 26 in 48249 Dülmen statt. Alle Mitglieder sind herzlich eingeladen. Im Anschluss veröffentlichen wir hier die Tourtermine für die Saison 2027.`,
+      type: "internal"
+    },
+    {
+      date: "Dezember 2026",
       title: "Spendenübergaben 2026: 3.735 Euro für krebskranke Kinder",
       content: (
         <div className="space-y-4">
