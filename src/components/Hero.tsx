@@ -1,5 +1,5 @@
 import { totalDonations, donationYear } from "../data/donations";
-import { CURRENT_SEASON, getVerfuegbarerBetrag } from "../data/current-season";
+import { CURRENT_SEASON, getVerfuegbarerBetrag, getUebergebenAktuellesJahr } from "../data/current-season";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -15,11 +15,15 @@ const Hero = () => {
   // Spendendaten - Primär aus current-season.ts, optional API-Update
   // getVerfuegbarerBetrag() = kontostand - stilleReserve
   const [currentDonations, setCurrentDonations] = useState(getVerfuegbarerBetrag());
-  const [totalDonationsValue, setTotalDonationsValue] = useState(totalDonations);
+  // Im aktuellen Jahr bereits übergeben (aus current-season.ts)
+  const uebergebenAktuellesJahr = getUebergebenAktuellesJahr();
+  // Gesamtsumme: alle Vorjahre + was in diesem Jahr schon übergeben wurde
+  const gesamtAusCode = totalDonations + uebergebenAktuellesJahr;
+  const [totalDonationsValue, setTotalDonationsValue] = useState(gesamtAusCode);
   // Abrufzeitpunkt, solange der angezeigte Wert aus dem Bankabruf stammt (sonst null = Google Sheet)
   const [bankStand, setBankStand] = useState<Date | null>(null);
   
-  // Spendenziel aus current-season.ts
+  // Spendenziel aus current-season.ts (null = kein Ziel anzeigen)
   const donationGoal = CURRENT_SEASON.spendenziel;
   
   // Animierte Zahlen
@@ -103,7 +107,8 @@ const Hero = () => {
     try {
       const { getUebergabeSummen } = await ladeBuchhaltungApi();
       const uebergabe = await getUebergabeSummen();
-      if (uebergabe?.gesamt) {
+      // Nur übernehmen, wenn die Tabelle nicht weniger kennt als der Code
+      if (uebergabe?.gesamt && uebergabe.gesamt >= gesamtAusCode) {
         setTotalDonationsValue(uebergabe.gesamt);
       }
     } catch {
@@ -145,7 +150,7 @@ const Hero = () => {
   }, [currentDonations, totalDonationsValue]);
 
   // Fortschritt für Balken
-  const progress = Math.min(animatedCurrent / donationGoal, 1);
+  const progress = donationGoal ? Math.min(animatedCurrent / donationGoal, 1) : 0;
 
   return (
     <>
@@ -216,18 +221,50 @@ const Hero = () => {
           {/* Fortschrittsbalken und Gesamtsumme ganz unten */}
           {/* Eigene dunkle Fläche, damit die Schrift auf hellen Trikots im Foto lesbar bleibt */}
           <div className="w-full max-w-xl mb-8 mt-auto bg-black/55 backdrop-blur-sm rounded-xl px-5 py-4 shadow-lg">
-            <div className="flex justify-between mb-1">
-              <span className="text-white font-semibold text-lg">{donationYear} – Spendenziel {donationGoal.toLocaleString("de-DE")} €</span>
-              <span className="text-white text-md">{((progress * 100).toFixed(0))}%</span>
-            </div>
-            <div className="w-full h-8 bg-white/25 rounded-full overflow-hidden shadow-inner">
-              <div
-                className="h-full bg-forest transition-all duration-700 flex items-center pl-4 pr-3 text-white font-bold text-lg whitespace-nowrap"
-                style={{ width: `${progress * 100}%`, minWidth: "fit-content" }}
-              >
-                {animatedCurrent.toLocaleString("de-DE", { maximumFractionDigits: 0 })} €
+            {donationGoal ? (
+              <>
+                <div className="flex justify-between mb-1">
+                  <span className="text-white font-semibold text-lg">{donationYear} – Spendenziel {donationGoal.toLocaleString("de-DE")} €</span>
+                  <span className="text-white text-md">{((progress * 100).toFixed(0))}%</span>
+                </div>
+                <div className="w-full h-8 bg-white/25 rounded-full overflow-hidden shadow-inner">
+                  <div
+                    className="h-full bg-forest transition-all duration-700 flex items-center pl-4 pr-3 text-white font-bold text-lg whitespace-nowrap"
+                    style={{ width: `${progress * 100}%`, minWidth: "fit-content" }}
+                  >
+                    {animatedCurrent.toLocaleString("de-DE", { maximumFractionDigits: 0 })} €
+                  </div>
+                </div>
+              </>
+            ) : (
+              <div className="text-white font-inter">
+                {/* Gesammelt im Jahr = bereits übergeben + zur Weitergabe vorgesehen */}
+                <div className="flex justify-between items-baseline mb-2">
+                  <span className="font-semibold text-lg">{donationYear} gesammelt</span>
+                  <span className="font-bold text-2xl">{(uebergebenAktuellesJahr + animatedCurrent).toLocaleString("de-DE", { maximumFractionDigits: 0 })} €</span>
+                </div>
+                <div className="w-full h-8 bg-white/25 rounded-full overflow-hidden shadow-inner flex">
+                  <div
+                    className="h-full bg-forest transition-all duration-700"
+                    style={{ width: `${(uebergebenAktuellesJahr / Math.max(1, uebergebenAktuellesJahr + animatedCurrent)) * 100}%` }}
+                  />
+                  <div
+                    className="h-full bg-amber-400 transition-all duration-700"
+                    style={{ width: `${(animatedCurrent / Math.max(1, uebergebenAktuellesJahr + animatedCurrent)) * 100}%` }}
+                  />
+                </div>
+                <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 mt-2 text-base">
+                  <span className="flex items-center gap-2">
+                    <span className="inline-block w-3 h-3 rounded-full bg-forest ring-1 ring-white/60" />
+                    bereits übergeben: <span className="font-bold">{uebergebenAktuellesJahr.toLocaleString("de-DE")} €</span>
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <span className="inline-block w-3 h-3 rounded-full bg-amber-400" />
+                    zur Weitergabe: <span className="font-bold">{animatedCurrent.toLocaleString("de-DE", { maximumFractionDigits: 0 })} €</span>
+                  </span>
+                </div>
               </div>
-            </div>
+            )}
             <div className="mt-4 text-white text-lg md:text-xl font-inter text-center">
               Insgesamt übergeben: <span className="font-bold">{animatedTotal.toLocaleString("de-DE")} €</span>
             </div>

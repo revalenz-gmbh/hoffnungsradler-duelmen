@@ -246,6 +246,8 @@ Diese Datei ist die Single Source of Truth für den aktuellen Kontostand. So wir
 
 **Wichtig:** Der Fortschrittsbalken zeigt `kontostand - stilleReserve` (z.B. 1012,30€ - 300€ = 712,30€)
 
+**Übergaben im laufenden Jahr:** In `current-season.ts` steht die Liste `uebergaben` (Datum, Empfänger, Betrag). Pro Überweisung an eine Organisation eine Zeile ergänzen. Startseite (Balken grün = bereits übergeben, gelb = zur Weitergabe) und Spendenseite (Tabelle, Gesamtsumme) rechnen daraus automatisch. `spendenziel: null` blendet das Spendenziel aus.
+
 **Alternative Fallback-Werte:**
 Falls die current-season.ts nicht geändert werden soll, können auch die Fallback-Werte in `src/lib/google-sheets-api.ts` (FALLBACK_DASHBOARD) aktualisiert werden.
 
